@@ -1,4 +1,4 @@
-import { loadSavedOverrides } from "./storage.js";
+import { loadSavedOverrides, clearOverrides } from "./storage.js";
 import { createMasterController } from "./master.js";
 
 const ABAS_POR_TIPO = {
@@ -29,6 +29,8 @@ const DEFAULT_BOUNDS = [
   [1000, 1400]
 ];
 
+const GITHUB_SYNC_CONFIG_KEY = "atlas_drakon_github_sync_v1";
+
 const state = {
   masterMode: false,
   activeHighlight: null,
@@ -47,7 +49,7 @@ const state = {
 };
 
 async function loadJson(path) {
-  const res = await fetch(path);
+  const res = await fetch(path, { cache: "no-store" });
   if (!res.ok) throw new Error(`Falha ao carregar ${path} (${res.status})`);
   return res.json();
 }
@@ -459,6 +461,22 @@ function renderFilters() {
   });
 }
 
+function buildPublicPayload() {
+  const publicLocais = state.locationsData.locais
+    .filter((l) => l.visivel_jogadores !== false)
+    .map(({ notas_mestre, ...rest }) => ({
+      ...rest,
+      mapa: rest.mapa?.visivel_jogadores === false ? null : rest.mapa
+    }));
+
+  return {
+    mundo: state.world,
+    destaques_catalogo: state.highlights.filter((h) => h.padrao_visivel !== false),
+    hexagonos: state.locationsData.hexagonos.filter((h) => h.visivel_jogadores !== false),
+    locais: publicLocais
+  };
+}
+
 function exportJson(filename, payload) {
   const blob = new Blob([JSON.stringify(payload, null, 2)], {
     type: "application/json"
@@ -471,10 +489,96 @@ function exportJson(filename, payload) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+function setSaveStatus(text, isError = false) {
+  const el = document.getElementById("save-status");
+  if (!el) return;
+  el.textContent = text;
+  el.classList.toggle("error", isError);
+}
+
+function syncMasterActionsVisibility() {
+  const box = document.getElementById("master-actions");
+  if (!box) return;
+  box.classList.toggle("hidden", !state.masterMode);
+}
+
+function getGithubSyncConfig() {
+  try {
+    return JSON.parse(localStorage.getItem(GITHUB_SYNC_CONFIG_KEY) || "null");
+  } catch {
+    return null;
+  }
+}
+
+function toBase64Utf8(str) {
+  const bytes = new TextEncoder().encode(str);
+  let binary = "";
+  bytes.forEach((b) => {
+    binary += String.fromCharCode(b);
+  });
+  return btoa(binary);
+}
+
+async function upsertGitHubFile(config, path, contentObj, commitMessage) {
+  const { owner, repo, branch = "main", token } = config;
+  const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${path}`;
+  const headers = {
+    Authorization: `Bearer ${token}`,
+    Accept: "application/vnd.github+json",
+    "Content-Type": "application/json"
+  };
+
+  let sha;
+  const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, { headers });
+  if (getRes.ok) {
+    const existing = await getRes.json();
+    sha = existing.sha;
+  }
+
+  const putRes = await fetch(apiUrl, {
+    method: "PUT",
+    headers,
+    body: JSON.stringify({
+      message: commitMessage,
+      content: toBase64Utf8(JSON.stringify(contentObj, null, 2)),
+      branch,
+      ...(sha ? { sha } : {})
+    })
+  });
+
+  if (!putRes.ok) {
+    const errText = await putRes.text();
+    throw new Error(`${path} (${putRes.status}): ${errText}`);
+  }
+}
+
+async function publishAllPublicToGitHub(config, publicPayload) {
+  const stamp = new Date().toISOString();
+  await upsertGitHubFile(
+    config,
+    config.locationsPath || "data/locations.json",
+    {
+      hexagonos: publicPayload.hexagonos,
+      locais: publicPayload.locais
+    },
+    `Atualiza locais/hexágonos públicos (${stamp})`
+  );
+  await upsertGitHubFile(
+    config,
+    config.highlightsPath || "data/highlights.json",
+    {
+      destaques_catalogo: publicPayload.destaques_catalogo
+    },
+    `Atualiza rótulos públicos (${stamp})`
+  );
+}
+
 function persistAndRefresh() {
   state.master?.saveSnapshot();
   renderFilters();
   renderHexLayer(state.currentMapId);
+  const now = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  setSaveStatus(`Rascunho salvo às ${now}`);
 }
 
 async function init() {
@@ -514,11 +618,14 @@ async function init() {
 
   setActiveMap(initialMap.id, initialMap.imagem, false);
   renderFilters();
+  syncMasterActionsVisibility();
+  setSaveStatus(saved ? "Rascunho local ativo" : "Dados base");
 
   document.getElementById("toggle-master").addEventListener("click", (e) => {
     state.masterMode = !state.masterMode;
     e.target.textContent = `Modo Mestre: ${state.masterMode ? "ON" : "OFF"}`;
     e.target.classList.toggle("active", state.masterMode);
+    syncMasterActionsVisibility();
     renderFilters();
     renderHexLayer(state.currentMapId);
     state.master.renderPanel();
@@ -528,6 +635,32 @@ async function init() {
       const hex = state.locationsData.hexagonos.find((h) => h.id === inspector.dataset.hexId);
       if (hex) openHexInspector(hex);
     }
+  });
+
+  document.getElementById("save-sync-all").addEventListener("click", async () => {
+    state.master?.saveSnapshot();
+    const publicPayload = buildPublicPayload();
+    const cfg = getGithubSyncConfig();
+
+    if (cfg?.owner && cfg?.repo && cfg?.token) {
+      setSaveStatus("Publicando no GitHub...");
+      try {
+        await publishAllPublicToGitHub(cfg, publicPayload);
+        clearOverrides();
+        const now = new Date().toLocaleTimeString("pt-BR", {
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+        setSaveStatus(`Publicado no GitHub às ${now} (aguarde o deploy do Pages)`);
+      } catch (err) {
+        setSaveStatus(`Salvo local; falha ao publicar (${err.message})`, true);
+      }
+      return;
+    }
+
+    exportJson("atlas-publico.json", publicPayload);
+    const now = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    setSaveStatus(`Salvo local + JSON exportado às ${now}`);
   });
 
   document.getElementById("close-local-map").addEventListener("click", () => {
@@ -547,19 +680,7 @@ async function init() {
   });
 
   document.getElementById("export-public").addEventListener("click", () => {
-    const publicLocais = state.locationsData.locais
-      .filter((l) => l.visivel_jogadores !== false)
-      .map(({ notas_mestre, ...rest }) => ({
-        ...rest,
-        mapa: rest.mapa?.visivel_jogadores === false ? null : rest.mapa
-      }));
-
-    exportJson("atlas-publico.json", {
-      mundo: state.world,
-      destaques_catalogo: state.highlights.filter((h) => h.padrao_visivel !== false),
-      hexagonos: state.locationsData.hexagonos.filter((h) => h.visivel_jogadores !== false),
-      locais: publicLocais
-    });
+    exportJson("atlas-publico.json", buildPublicPayload());
   });
 }
 
