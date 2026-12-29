@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Atlas de Drakon</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="css/atlas.css" />
+</head>
+<body>
+  <header class="topbar">
+    <nav id="breadcrumb"></nav>
+    <div id="highlight-filters" class="filters"></div>
+    <div class="actions">
+      <button id="toggle-master">Modo Mestre: OFF</button>
+      <button id="export-public">Exportar JSON Público</button>
+      <button id="export-full">Backup Mestre</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <div id="map" class="map-canvas"></div>
+    <aside id="inspector" class="inspector hidden"></aside>
+  </main>
+
+  <dialog id="local-map-modal" class="modal">
+    <div class="modal-head">
+      <h3 id="local-map-title">Mapa do Local</h3>
+      <button id="close-local-map">Fechar</button>
+    </div>
+    <div id="local-map-canvas" class="local-map-canvas"></div>
+  </dialog>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/app.js" type="module"></script>
+</body>
+</html>

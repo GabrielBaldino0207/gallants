@@ -1,0 +1,74 @@
+{
+  "mundo": {
+    "id": "drakon",
+    "nome": "Drakon",
+    "nivel": "mundo",
+    "mapa": { "imagem": "assets/mapas/drakon.jpg", "visivel_jogadores": true },
+    "continentes": [
+      {
+        "id": "cassiopeia",
+        "nome": "Cassiopéia",
+        "nivel": "continente",
+        "visivel_jogadores": true,
+        "mapa": { "imagem": "assets/mapas/cassiopeia.jpg", "grade_nativa": false },
+        "regioes": [
+          { "id": "parband", "nome": "Parband", "setor": "sudeste", "visivel_jogadores": true, "mapa": { "imagem": "assets/mapas/parband.jpg" } },
+          { "id": "terras-hostis", "nome": "Terras Hostis", "setor": "nordeste", "visivel_jogadores": true, "mapa": { "imagem": "assets/mapas/terras-hostis.jpg" } },
+          {
+            "id": "tebryn",
+            "nome": "Tebryn",
+            "setor": "oeste",
+            "visivel_jogadores": true,
+            "mapa": { "imagem": "assets/mapas/tebryn.jpg" },
+            "camadas_alternativas": [
+              { "id": "tebryn-politico", "nome": "Mapa Político (Condados)", "imagem": "assets/mapas/tebryn-politico.jpg" }
+            ],
+            "condados": [
+              "Condado dos Onze Segredos",
+              "Condado do Dragão",
+              "Condado do Vale",
+              "Condado de Faendul",
+              "Condado de Albieren",
+              "Condado de Strauss",
+              "Condado de Miralda",
+              "Condado de Gardóvia",
+              "Condado das Montanhas"
+            ]
+          },
+          { "id": "arkania", "nome": "Arkânia", "setor": "sul", "visivel_jogadores": true, "mapa": { "imagem": "assets/mapas/arkania.jpg" } },
+          { "id": "ilha-da-prata", "nome": "Ilha da Prata", "setor": "norte-entre-reinos", "visivel_jogadores": true, "mapa": { "imagem": "assets/mapas/ilha-da-prata.jpg", "grade_nativa": true } }
+        ]
+      },
+      {
+        "id": "reinos-do-norte",
+        "nome": "Reinos do Norte",
+        "nivel": "continente",
+        "visivel_jogadores": true,
+        "conexao_visual": ["cassiopeia"],
+        "mapa": { "imagem": "assets/mapas/reinos-do-norte.jpg" },
+        "regioes": [
+          { "id": "yotunheim", "nome": "Yotunheim", "visivel_jogadores": true },
+          { "id": "eishelm", "nome": "Eishelm", "visivel_jogadores": true },
+          { "id": "londerien", "nome": "Londérien", "visivel_jogadores": true },
+          { "id": "dagothar", "nome": "Dagothar", "visivel_jogadores": true, "mapa": { "imagem": "assets/mapas/dagothar.jpg" } }
+        ]
+      },
+      {
+        "id": "ofidien",
+        "nome": "Ofidien",
+        "nivel": "continente",
+        "visivel_jogadores": true,
+        "mapa": { "imagem": "assets/mapas/ofidien.jpg", "grade_nativa": true },
+        "regioes": []
+      },
+      {
+        "id": "gaian",
+        "nome": "Gaian",
+        "nivel": "continente",
+        "visivel_jogadores": true,
+        "mapa": { "imagem": "assets/mapas/gaian.jpg", "grade_nativa": true },
+        "regioes": []
+      }
+    ]
+  }
+}

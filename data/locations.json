@@ -1,0 +1,37 @@
+{
+  "hexagonos": [
+    {
+      "id": "tebryn-h-01",
+      "mapa_id": "tebryn",
+      "coords": [500, 420],
+      "bioma": "Floresta temperada",
+      "reino": "Tebryn",
+      "flora": [],
+      "fauna": [],
+      "criaturas": [],
+      "visivel_jogadores": true
+    }
+  ],
+  "locais": [
+    {
+      "id": "refugio-ponte-velha",
+      "nome": "Refúgio da Ponte Velha",
+      "tipo": "vila",
+      "hex_id": "tebryn-h-01",
+      "condado": "Condado de Strauss",
+      "visivel_jogadores": true,
+      "exibir_rotulo_mapa": false,
+      "destaques": ["casa", "jogador-sp"],
+      "abas": {
+        "descricao_comercio": "Pequeno posto fortificado junto ao rio.",
+        "lendas": "Dizem que a ponte guarda um selo antigo."
+      },
+      "notas_mestre": "Esconderijo seguro após a sessão 3.",
+      "mapa": {
+        "titulo": "Planta do Refúgio",
+        "imagem": "assets/locais/refugio.png",
+        "visivel_jogadores": true
+      }
+    }
+  ]
+}

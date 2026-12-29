@@ -1,0 +1,12 @@
+{
+  "versao": "1.0.0",
+  "destaques_catalogo": [
+    { "id": "casa", "rotulo": "Casa", "descricao": "Base / refúgio do grupo", "icone": "home", "cor": "#d97706", "padrao_visivel": true },
+    { "id": "jogador-k", "rotulo": "K", "descricao": "Jogador K", "icone": "badge-letter", "cor": "#16a34a", "padrao_visivel": true },
+    { "id": "jogador-sp", "rotulo": "SP", "descricao": "Simon Petrikov", "icone": "badge-letter", "cor": "#7c3aed", "padrao_visivel": true },
+    { "id": "jogador-a", "rotulo": "A", "descricao": "Jogador A", "icone": "badge-letter", "cor": "#0d9488", "padrao_visivel": true },
+    { "id": "jogador-c", "rotulo": "C", "descricao": "Jogador C", "icone": "badge-letter", "cor": "#4d7c0f", "padrao_visivel": true },
+    { "id": "jogador-i", "rotulo": "I", "descricao": "Jogador I", "icone": "badge-letter", "cor": "#b45309", "padrao_visivel": true },
+    { "id": "jogador-s", "rotulo": "S", "descricao": "Silas (jogador novo)", "icone": "badge-letter", "cor": "#2563eb", "padrao_visivel": true }
+  ]
+}
